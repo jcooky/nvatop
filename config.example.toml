@@ -1,0 +1,10 @@
+# Replace these with SSH aliases from ~/.ssh/config or user@hostname.
+hosts = ["gpu-a", "gpu-b"]
+
+# Seconds. A slow or unreachable host does not block the others.
+interval = 2
+timeout = 8
+
+# IDLE requires both measurements below these limits and zero compute processes.
+idle_util_below = 10
+idle_memory_below_mib = 2000

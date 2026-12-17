@@ -1,0 +1,6 @@
+/target
+/config.toml
+.DS_Store
+/node_modules
+/dist
+/gen/schemas
