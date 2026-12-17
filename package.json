@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "format": "cargo fmt --all && prettier --write .",
+    "format:check": "cargo fmt --all --check && prettier --check .",
+    "lint": "pnpm format:check && cargo clippy --locked --all-targets -- -D warnings && tsc --noEmit",
     "test": "vitest run",
     "tauri": "tauri"
   },
@@ -22,6 +25,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.0",
+    "prettier": "3.10.3",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0",
     "vite": "^8.0.0",

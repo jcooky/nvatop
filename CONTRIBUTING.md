@@ -4,7 +4,7 @@ Keep code, comments, documentation, UI text and commit messages in English.
 
 ## Build from source
 
-The macOS build has been tested on Apple Silicon with Xcode Command Line Tools, Rust, Node.js 24 and pnpm 11.
+On macOS, install Xcode Command Line Tools, Rust, Node.js 26 and pnpm 11. If you use nvm, run `nvm install` after cloning to install and activate the version in [`.nvmrc`](.nvmrc). In later sessions, run `nvm use` from the repository root.
 
 ```sh
 git clone https://github.com/jcooky/nvatop.git
@@ -31,14 +31,22 @@ XDG_CONFIG_HOME="$(mktemp -d)" pnpm tauri dev
 
 See [config.example.toml](config.example.toml) for the supported fields. Use sample data for public screenshots and keep private SSH aliases, addresses and credentials out of commits.
 
+## Format and lint
+
+Run `pnpm format` to apply rustfmt and Prettier across the repository. Run `pnpm format:check` to check formatting without writing files.
+
+- Rust uses [rustfmt.toml](rustfmt.toml) and Clippy. Install the components with `rustup component add rustfmt clippy` if needed.
+- Prettier formats TypeScript, TSX, CSS, HTML, JSON and Markdown using [the project settings](.prettierrc.json). Generated files and the pnpm lockfile are excluded.
+
+`pnpm lint` checks formatting, runs Clippy with warnings treated as errors and checks TypeScript types with `tsc --noEmit`.
+
 ## Test changes
 
 Run these checks from the repository root. The automated tests use local fixtures and do not connect to GPU servers.
 
 ```sh
-cargo fmt --check
+pnpm lint
 cargo test --locked
-cargo clippy --locked --all-targets -- -D warnings
 pnpm test
 pnpm build
 ```

@@ -37,7 +37,9 @@ export function useMonitor() {
     setFailure('')
     channel.onmessage = (sample) => {
       if (active)
-        client.setQueryData<Host[]>(samplesKey, (prev) => applySample(prev ?? [], sample, Date.now()))
+        client.setQueryData<Host[]>(samplesKey, (prev) =>
+          applySample(prev ?? [], sample, Date.now()),
+        )
     }
     invoke('start_monitor', { expected: config, updates: channel }).catch((e) => {
       if (active) setFailure(String(e))

@@ -4,7 +4,7 @@ Monitor NVIDIA GPUs across multiple SSH hosts in one macOS window.
 
 ![The nvatop dashboard showing 16 GPUs across four hosts in a 2×2 grid](docs/images/dashboard.jpg)
 
-*The screenshot uses sample data.*
+_The screenshot uses sample data._
 
 ## Installation
 
