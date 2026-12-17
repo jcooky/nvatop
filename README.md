@@ -8,8 +8,11 @@ _The screenshot uses sample data._
 
 ## Installation
 
-1. [Build the macOS app from source](CONTRIBUTING.md#build-from-source). Prebuilt downloads are not available yet.
-2. Copy `nvatop.app` to your Applications folder and open it.
+1. On a Mac with Apple Silicon, download the `.dmg` file from the [latest release](https://github.com/jcooky/nvatop/releases/latest).
+2. Open the disk image and drag `nvatop.app` to **Applications**.
+3. Eject the disk image and open nvatop from **Applications**.
+
+The v0.1.0 app uses an ad hoc signature and has not been notarized by Apple. [macOS may block it on first launch](https://support.apple.com/en-us/102445). You can also [build from source](CONTRIBUTING.md#build-from-source).
 
 ## Usage
 
