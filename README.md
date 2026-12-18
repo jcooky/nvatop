@@ -12,7 +12,7 @@ _The screenshot uses sample data._
 2. Open the disk image and drag `nvatop.app` to **Applications**.
 3. Eject the disk image and open nvatop from **Applications**.
 
-The v0.1.0 app uses an ad hoc signature and has not been notarized by Apple. [macOS may block it on first launch](https://support.apple.com/en-us/102445). You can also [build from source](CONTRIBUTING.md#build-from-source).
+The v0.2.0 app uses an ad hoc signature and has not been notarized by Apple. [macOS may block it on first launch](https://support.apple.com/en-us/102445). You can also [build from source](CONTRIBUTING.md#build-from-source).
 
 ## Usage
 
