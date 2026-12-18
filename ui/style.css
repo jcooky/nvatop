@@ -46,6 +46,9 @@ svg {
   display: grid;
   grid-template-columns: 212px minmax(0, 1fr);
 }
+.shell:has(> aside[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
 aside {
   display: flex;
   flex-direction: column;
@@ -102,6 +105,53 @@ aside {
   opacity: 0.85;
   font-size: 12px;
 }
+.host-link {
+  position: relative;
+}
+.host-grip {
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  border-radius: 4px;
+  height: 24px;
+}
+.host-link .host-grip {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  width: 24px;
+  height: 100%;
+  opacity: 0;
+}
+.host-link:has(.host-grip):is(:hover, :has(:focus-visible), [data-dragging]) .count {
+  opacity: 0;
+}
+.host-link:is(:hover, :has(:focus-visible), [data-dragging]) .host-grip {
+  opacity: 1;
+}
+.host-grip,
+.host-link:has(.host-grip) .nav,
+.host-panel header:has(.host-grip) {
+  cursor: grab;
+  touch-action: none;
+}
+.host-grip:hover,
+.host-panel header:hover .host-grip {
+  color: var(--mint);
+}
+.host-link[data-dragging],
+.host-panel[data-dragging] {
+  z-index: 1;
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--mint),
+    0 8px 24px #0006;
+  opacity: 0.92;
+}
+[data-dragging] * {
+  cursor: grabbing !important;
+}
 .host-label {
   margin: 22px 4px 8px 12px;
   height: 24px;
@@ -145,6 +195,19 @@ main[data-columns] {
 }
 .toolbar {
   min-height: 84px;
+}
+.panel-toggles {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px;
+  background: #151920;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.panel-toggles .icon {
+  width: 32px;
+  border-radius: 6px;
 }
 h1 {
   font-size: 24px;
@@ -233,6 +296,10 @@ h1 {
   padding-top: 6px;
   color: var(--color-muted);
   font-size: 12.5px;
+}
+#summary[hidden] + .table-actions {
+  min-height: 46px;
+  padding: 0 0 12px;
 }
 h3 {
   font-size: 16px;
@@ -691,7 +758,7 @@ input[type='number'] {
     grid-template-columns: 32px 55px 1fr 48px;
   }
   .capacity,
-  .host-panel header svg {
+  .host-panel header > svg {
     display: none;
   }
   .host-panel header {
@@ -727,7 +794,7 @@ input[type='number'] {
     padding: 4px 6px;
   }
   .host-panel h2 {
-    width: 100%;
+    flex: 1;
     text-align: left;
   }
   .connection {

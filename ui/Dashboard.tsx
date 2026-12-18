@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { totals, type Device, type Host, type Metric, type Status } from './data'
+import { useSortableHost } from './HostOrder'
 
 const state: Record<Status, [string, string]> = {
   idle: [
@@ -238,14 +239,15 @@ export function HostTable({
   onlyIdle: boolean
   paused: boolean
 }) {
+  const { item, grip, onPointerDown } = useSortableHost(host.name)
   const devices = host.gpus.filter((g) => !onlyIdle || g.status === 'idle')
   const models = [...new Set(host.gpus.map((g) => g.name))]
     .map((model) => model + ' × ' + host.gpus.filter((g) => g.name === model).length)
     .join(', ')
   return (
-    <section className="host-panel">
-      <header className="flex items-center gap-2.5">
-        <Server size={17} className="shrink-0 text-secondary" />
+    <section className="host-panel" {...item}>
+      <header className="flex items-center gap-2.5" onPointerDown={onPointerDown}>
+        {grip ?? <Server size={17} className="shrink-0 text-secondary" />}
         <h2 className="truncate" title={host.name} dir="rtl">
           <bdi dir="ltr">{host.name}</bdi>
         </h2>

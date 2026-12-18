@@ -5,6 +5,9 @@ import {
   Activity,
   CircleHelp,
   LayoutGrid,
+  PanelLeftClose,
+  PanelTopClose,
+  PanelTopOpen,
   Pause,
   Play,
   Plus,
@@ -13,36 +16,65 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { HostTable, Summary } from './Dashboard'
-import { gridDimensions, layouts, readLayout, saveLayout } from './layout'
+import { HostLink, HostOrder } from './HostOrder'
+import {
+  gridDimensions,
+  layouts,
+  orderHosts,
+  readHostOrder,
+  readLayout,
+  readPanelVisible,
+  saveHostOrder,
+  saveLayout,
+  savePanelVisible,
+  type Panel,
+} from './layout'
 import SettingsDialog from './SettingsDialog'
 import { useMonitor } from './useMonitor'
 import './style.css'
 
+function usePanel(panel: Panel) {
+  const [visible, setVisible] = useState(() => readPanelVisible(panel))
+  function toggle() {
+    setVisible(!visible)
+    savePanelVisible(panel, !visible)
+  }
+  return [visible, toggle] as const
+}
+
 function App() {
-  const [selection, select] = useState<number | null>(null)
+  const [selection, select] = useState<string | null>(null)
   const [onlyIdle, filter] = useState(false)
   const [layout, setLayout] = useState(readLayout)
+  const [order, setOrder] = useState(readHostOrder)
+  const [sidebarVisible, toggleSidebar] = usePanel('sidebar')
+  const [summaryVisible, toggleSummary] = usePanel('summary')
   const [editing, edit] = useState(false)
-  const { hosts, settings, save, paused, setPaused, failure } = useMonitor()
+  const { hosts: samples, settings, save, paused, setPaused, failure } = useMonitor()
   const { config } = settings.data ?? {}
-  const visible = selection === null || !hosts[selection] ? hosts : [hosts[selection]]
+  const hosts = orderHosts(samples, order)
+  const selected = hosts.find((host) => host.name === selection)
+  const visible = selected ? [selected] : hosts
   const grid = gridDimensions(layout, visible.length)
   const online = hosts.filter((h) => h.at && !h.error).length
   const count = hosts.reduce((n, h) => n + h.gpus.length, 0)
-  const title = selection === null ? 'All GPUs' : (hosts[selection]?.name ?? 'All GPUs')
+  const title = selected?.name ?? 'All GPUs'
+  const sidebarAction = sidebarVisible ? 'Collapse sidebar' : 'Expand sidebar'
+  const summaryAction = summaryVisible ? 'Hide GPU summary' : 'Show GPU summary'
   const error = settings.error || failure
   const openSettings = () => edit(true)
+  function reorder(names: string[]) {
+    setOrder(names)
+    saveHostOrder(names)
+  }
   return (
     <div className="shell">
-      <aside>
+      <aside id="sidebar" hidden={!sidebarVisible}>
         <div className="brand">
           <Activity strokeWidth={2.7} size={28} className="text-mint" />
           nvatop
         </div>
-        <button
-          className={'nav ' + (selection === null ? 'selected' : '')}
-          onClick={() => select(null)}
-        >
+        <button className={'nav ' + (!selected ? 'selected' : '')} onClick={() => select(null)}>
           <LayoutGrid size={17} />
           All GPUs<span className="count">{count}</span>
         </button>
@@ -54,24 +86,19 @@ function App() {
             </button>
           )}
         </div>
-        <nav className="flex-1 overflow-y-auto">
-          {hosts.map((host, i) => (
-            <button
-              key={host.name}
-              className={'nav ' + (selection === i ? 'selected' : '')}
-              onClick={() => select(i)}
-              title={host.name}
-            >
-              <span
-                className={'dot ' + (paused ? '' : host.error ? 'error' : host.at ? 'idle' : '')}
+        <HostOrder hosts={hosts} onReorder={reorder} sidebar>
+          <nav className="flex-1 overflow-y-auto">
+            {hosts.map((host) => (
+              <HostLink
+                key={host.name}
+                host={host}
+                paused={paused}
+                selected={host === selected}
+                onSelect={() => select(host.name)}
               />
-              <span className="truncate" dir="rtl">
-                <bdi dir="ltr">{host.name}</bdi>
-              </span>
-              <span className="count">{host.error ? '!' : host.at ? host.gpus.length : '…'}</span>
-            </button>
-          ))}
-        </nav>
+            ))}
+          </nav>
+        </HostOrder>
         <div className="bottom">
           <button disabled={!settings.data} className="nav" onClick={openSettings}>
             <Settings size={17} />
@@ -84,6 +111,34 @@ function App() {
         style={grid && ({ '--columns': grid.columns, '--rows': grid.rows } as CSSProperties)}
       >
         <div className="toolbar flex items-center gap-3">
+          <div className="panel-toggles" role="group" aria-label="Dashboard panels">
+            <button
+              className="icon"
+              aria-controls="sidebar"
+              aria-expanded={sidebarVisible}
+              aria-label={sidebarAction}
+              title={sidebarAction}
+              onClick={toggleSidebar}
+            >
+              {sidebarVisible ? (
+                <PanelLeftClose size={18} />
+              ) : (
+                <Activity strokeWidth={2.7} size={23} className="text-mint" />
+              )}
+            </button>
+            {!error && !!config?.hosts.length && (
+              <button
+                className="icon"
+                aria-controls="summary"
+                aria-expanded={summaryVisible}
+                aria-label={summaryAction}
+                title={summaryAction}
+                onClick={toggleSummary}
+              >
+                {summaryVisible ? <PanelTopClose size={18} /> : <PanelTopOpen size={18} />}
+              </button>
+            )}
+          </div>
           <h1 className="truncate">{title}</h1>
           <div className="grow" />
           {config && hosts.length > 0 && (
@@ -121,20 +176,22 @@ function App() {
           </div>
         ) : (
           <>
-            <Summary hosts={visible} />
+            <div id="summary" hidden={!summaryVisible}>
+              {summaryVisible && <Summary hosts={visible} />}
+            </div>
             <div className="table-actions flex items-center gap-5">
               <div className="mr-auto flex items-center gap-2.5">
                 <h3>GPUs</h3>
                 <span>
                   {paused
                     ? 'Last sample'
-                    : selection === null
+                    : !selected
                       ? online +
                         ' of ' +
                         hosts.length +
                         (hosts.length === 1 ? ' host online' : ' hosts online')
-                      : visible[0]?.gpus.length +
-                        (visible[0]?.gpus.length === 1 ? ' device' : ' devices')}
+                      : selected.gpus.length +
+                        (selected.gpus.length === 1 ? ' device' : ' devices')}
                 </span>
               </div>
               {visible.length > 1 && (
@@ -171,11 +228,13 @@ function App() {
               </button>
             </div>
             <div className="panels">
-              <div className="host-grid" data-dense={grid && grid.rows > 2 ? '' : undefined}>
-                {visible.map((h) => (
-                  <HostTable key={h.name} host={h} onlyIdle={onlyIdle} paused={paused} />
-                ))}
-              </div>
+              <HostOrder hosts={visible} onReorder={reorder}>
+                <div className="host-grid" data-dense={grid && grid.rows > 2 ? '' : undefined}>
+                  {visible.map((h) => (
+                    <HostTable key={h.name} host={h} onlyIdle={onlyIdle} paused={paused} />
+                  ))}
+                </div>
+              </HostOrder>
               <div className="note flex gap-2 items-center">
                 <CircleHelp size={14} />
                 Idle requires utilization below {config.idle_util_below}%, VRAM use below{' '}

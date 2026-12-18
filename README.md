@@ -30,6 +30,9 @@ The v0.1.0 app uses an ad hoc signature and has not been notarized by Apple. [ma
 ### Monitor GPUs
 
 - Choose **All GPUs** to compare hosts or select a host in the sidebar to focus on it.
+- Use the two buttons to the left of the title to toggle the sidebar and the GPU summary independently. Click the mint nvatop icon to reopen the sidebar.
+- Drag a host in the sidebar or drag a card header to change the order in both views. You can also focus a drag handle, press **Space**, move with the arrow keys and press **Space** to drop or **Esc** to cancel.
+- nvatop remembers panel visibility, host order and grid layout on this Mac. Reordering keeps SSH sessions and GPU history intact.
 - Use **Auto** to fit cards to the window, or choose **1×1** through **4×4** to set the maximum number of hosts per row.
 - Turn on **Idle only** to filter the list. The summary still includes every GPU in the selected view.
 - Expand a GPU row to inspect the device ID, memory use and up to 60 utilization samples.
